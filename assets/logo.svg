@@ -1,0 +1,22 @@
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Pounce logo">
+  <rect width="128" height="128" rx="28" fill="#0E0E12"/>
+  <!-- coiled cat, mid-pounce: ears + head as one clean violet mark -->
+  <g fill="#8B6CFF">
+    <!-- ears -->
+    <path d="M40 52 L33 20 L60 42 Z"/>
+    <path d="M88 52 L95 20 L68 42 Z"/>
+    <!-- head -->
+    <path d="M64 44
+             C83 44 95 58 95 76
+             C95 95 82 106 64 106
+             C46 106 33 95 33 76
+             C33 58 45 44 64 44 Z"/>
+  </g>
+  <!-- eyes: alert, forward -->
+  <g fill="#0E0E12">
+    <path d="M50 74 C50 69 58 69 58 74 C58 79 50 79 50 74 Z"/>
+    <path d="M70 74 C70 69 78 69 78 74 C78 79 70 79 70 74 Z"/>
+  </g>
+  <!-- the thing it's eyeing: one accent dot -->
+  <circle cx="64" cy="94" r="3.4" fill="#B9A6FF"/>
+</svg>
