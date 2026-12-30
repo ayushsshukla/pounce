@@ -26,25 +26,7 @@ See [`SCOPE.md`](SCOPE.md).
 
 ## How it works
 
-```
- target source
-      │
-      ▼
- [surface]  attack-surface + entry-point analysis          (core, C++23)
-      │
-      ▼
- [agent]    LLM proposes harnesses for uncovered code       (agent, Python)
-      │
-      ▼
- [fuzz]     coverage-guided fuzzing, ASan/UBSan/MSan        (core, C++23)
-      │        │
-      │        └── stuck on a hard branch? ───────────┐
-      ▼                                               ▼
- [triage]   minimize · dedup · classify (CWE)    [symbolic]  CBMC / concolic
-      │                                               │  solves the branch,
-      ▼                                               └─ re-seeds the fuzzer
- proof-of-vulnerability + draft advisory  ───────────────────► you
-```
+![How Pounce works](assets/how-it-works.gif)
 
 The engine (`core/`) runs with **zero AI**. The agent layer only accelerates
 harness-writing and triage — a crash is a crash no matter which model proposed
