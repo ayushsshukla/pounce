@@ -1,0 +1,29 @@
+[project]
+name = "pounce-agent"
+version = "0.0.1"
+description = "Agent layer for Pounce: provider-agnostic LLM orchestration, harness synthesis, triage."
+readme = "../README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "Ayush Shukla" }]
+dependencies = [
+    "litellm>=1.50",   # provider-agnostic LLM router (BYO keys)
+    "pydantic>=2.7",   # typed messages across the core<->agent bridge
+    "anyio>=4.4",      # structured concurrency for the ReAct loop
+    "typer>=0.12",     # CLI entry point
+    "rich>=13.7",      # readable run output
+]
+
+[project.optional-dependencies]
+docs = ["mkdocs-material>=9.5", "mkdocstrings[python]>=0.25"]
+
+[project.scripts]
+pounce-agent = "pounce_agent.__main__:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# Managed with uv:  uv sync   /   uv run pounce-agent
+[tool.uv]
+package = true
