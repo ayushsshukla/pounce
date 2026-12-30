@@ -1,0 +1,41 @@
+# C++ / CMake
+/core/build/
+/core/cmake-build-*/
+*.o
+*.obj
+*.a
+*.so
+compile_commands.json
+
+# Package managers (lilim: conan / vcpkg)
+/core/conan/
+/core/vcpkg_installed/
+
+# Python / uv
+.venv/
+__pycache__/
+*.pyc
+.uv/
+dist/
+*.egg-info/
+
+# Secrets — never commit BYO keys
+.env
+.env.*
+!.env.example
+
+# Fuzzing artifacts
+/targets/**/corpus/
+/targets/**/crashes/
+/targets/**/*.log
+*.profraw
+*.profdata
+
+# Docs build
+/docs/_build/
+/docs/html/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
