@@ -1,0 +1,12 @@
+# Pounce core dependencies (Conan 2.x). lilim can regenerate this.
+#   conan install . --output-folder=build --build=missing
+#   cmake -S . -B build -DCMAKE_TOOLCHAIN_FILE=build/conan_toolchain.cmake
+[requires]
+nlohmann_json/3.11.3
+
+[generators]
+CMakeDeps
+CMakeToolchain
+
+[layout]
+cmake_layout
