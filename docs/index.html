@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pounce — agent-driven hybrid bug finder</title>
+<meta name="description" content="Pounce finds memory-safety bugs in open-source C/C++ by pointing fuzzing and a bounded model checker at the code existing fuzzers miss. Proof-of-vulnerability, not exploits.">
+<link rel="icon" href="assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E0E12; --surf:#16161E; --surf2:#1E1E28; --border:#23232E;
+    --text:#ECECF2; --muted:#8A8A99; --violet:#8B6CFF; --violet-hi:#B9A6FF; --amber:#E6B35A;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:var(--violet-hi);text-decoration:none}
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px}
+  header{padding:72px 0 40px;text-align:center}
+  header img{width:88px;height:88px}
+  h1{font-size:clamp(40px,8vw,68px);font-weight:800;letter-spacing:-0.03em;margin:20px 0 8px}
+  .tag{color:var(--violet-hi);font-size:clamp(16px,3.5vw,20px);font-weight:600;margin:0}
+  .lede{color:var(--muted);max-width:620px;margin:18px auto 0;font-size:17px}
+  .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+  .btn{padding:12px 22px;border-radius:11px;font-weight:600;font-size:15px}
+  .btn.primary{background:var(--violet);color:#0E0E12}
+  .btn.ghost{background:var(--surf2);color:var(--text);border:1px solid var(--border)}
+  section{padding:40px 0;border-top:1px solid var(--border)}
+  h2{font-size:24px;font-weight:700;letter-spacing:-0.02em;margin:0 0 18px}
+  figure{margin:0;background:var(--surf);border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center}
+  figure img{max-width:100%;border-radius:8px}
+  figcaption{color:var(--muted);font-size:13px;margin-top:10px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:620px){.cols{grid-template-columns:1fr}}
+  .card{background:var(--surf);border:1px solid var(--border);border-radius:14px;padding:20px}
+  .card h3{margin:0 0 8px;font-size:16px}
+  .card.is p{color:var(--muted);margin:0;font-size:14px}
+  .card.not{border-color:#2a2320}
+  .card.not h3{color:var(--amber)}
+  ul{margin:10px 0 0;padding-left:20px;color:var(--muted);font-size:14px}
+  code{font-family:'JetBrains Mono',monospace;font-size:13px;background:var(--surf2);padding:2px 7px;border-radius:6px;color:var(--violet-hi)}
+  .steps{display:flex;flex-direction:column;gap:10px}
+  .step{display:flex;gap:14px;align-items:flex-start;background:var(--surf);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+  .step b{color:var(--violet-hi);font-family:'JetBrains Mono',monospace;font-size:13px;min-width:92px}
+  .step span{font-size:14px;color:var(--text)}
+  footer{padding:48px 0 72px;text-align:center;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <img src="assets/logo.svg" alt="Pounce logo">
+    <h1>Pounce</h1>
+    <p class="tag">The fuzzer corners the bug. Pounce finishes it.</p>
+    <p class="lede">An agent-driven hybrid bug finder for memory-safety vulnerabilities in open-source C/C++ — fuzzing and a bounded model checker pointed at the code existing fuzzers don't reach.</p>
+    <div class="cta">
+      <a class="btn primary" href="https://github.com/ayushsshukla/pounce">GitHub</a>
+      <a class="btn ghost" href="https://github.com/ayushsshukla/pounce/blob/main/PLAN.md">The plan</a>
+      <a class="btn ghost" href="https://github.com/ayushsshukla/pounce/blob/main/SCOPE.md">Scope</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>How it works</h2>
+    <figure>
+      <img src="assets/how-it-works.gif" alt="Animated Pounce pipeline: surface, agent, fuzz, symbolic handoff, triage, proof of vulnerability">
+      <figcaption>Fuzzing for breadth · CBMC for the walls fuzzing can't climb · agents for harnesses and triage</figcaption>
+    </figure>
+    <div class="steps" style="margin-top:16px">
+      <div class="step"><b>surface</b><span>Rank the untrusted-input entry points existing fuzzers miss.</span></div>
+      <div class="step"><b>agent</b><span>Write a fuzz + CBMC harness for an uncovered path.</span></div>
+      <div class="step"><b>fuzz</b><span>Coverage-guided fuzzing under ASan / UBSan / MSan.</span></div>
+      <div class="step"><b>handoff</b><span>Stuck on a hard branch? CBMC solves it and re-seeds the fuzzer.</span></div>
+      <div class="step"><b>triage</b><span>Minimize, dedup, classify (CWE) — then draft the advisory.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>What it is — and isn't</h2>
+    <div class="cols">
+      <div class="card is">
+        <h3>Finds vectors, hands them off</h3>
+        <p>Pounce produces a proof-of-vulnerability: a minimized crashing input, a sanitizer trace, a root cause and a draft report for coordinated disclosure.</p>
+      </div>
+      <div class="card not">
+        <h3>Not a weapon</h3>
+        <p>No exploits, no shellcode, no mitigation bypasses. The leap from crash to weapon is out of scope — that's a human's call. Authorized targets only.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Built to be yours</h2>
+    <ul>
+      <li><b>C++23 core</b> — fuzzer, symbolic/CBMC driver, surface analysis, triage. Runs with zero AI.</li>
+      <li><b>Python agent</b> — ReAct, Plan-and-Execute and Reflexion architectures over one interface.</li>
+      <li><b>Bring your own keys</b> — any provider via LiteLLM (OpenAI, Anthropic, Groq, local). A refusal just routes to the next provider, then to the deterministic path.</li>
+    </ul>
+  </section>
+
+  <footer>
+    MIT · built in the open · <a href="https://github.com/ayushsshukla/pounce">ayushsshukla/pounce</a>
+  </footer>
+
+</div>
+</body>
+</html>
