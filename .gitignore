@@ -39,3 +39,6 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
+# local build dir (repo root)
+/build/
