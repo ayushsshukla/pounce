@@ -15,8 +15,10 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "pounce/symbolic/cbmc_driver.hpp"
+#include "pounce/symbolic/input_to_state.hpp"
 
 namespace pounce::symbolic {
 
@@ -27,6 +29,8 @@ struct FrontierBranch {
     std::string location;      ///< file:line (or symbol) of the blocking branch
     std::string condition;     ///< the branch condition, if recovered from cov
     unsigned unwind{64};       ///< unwind bound to use for this region
+    Bytes stuck_input;         ///< the input the fuzzer stalled on
+    std::vector<Comparison> comparisons;  ///< operands seen at this frontier (CmpLog)
 };
 
 /// Turns a \ref FrontierBranch into a \ref CheckRequest whose *falsification*
@@ -44,8 +48,17 @@ public:
     explicit Handoff(const CbmcDriver& driver,
                      BranchQueryBuilder builder = default_builder());
 
-    /// Attempt to get past \p branch. Returns a concrete input to re-seed the
-    /// fuzzer with, or nullopt if CBMC verified the region or gave no witness.
+    /// Propose inputs to get past \p branch, cheapest strategy first.
+    ///
+    /// Tries input-to-state correspondence against the observed comparisons
+    /// (fast, no solver); only if that yields nothing does it fall back to the
+    /// CBMC query. Returns the candidate inputs to re-seed the corpus with
+    /// (possibly several from input-to-state, one from CBMC), or empty if
+    /// neither strategy produced anything.
+    [[nodiscard]] std::vector<Bytes> propose_reseeds(const FrontierBranch& branch) const;
+
+    /// The CBMC-only path: get past \p branch via a bounded model-checking
+    /// query. Returns a concrete witness, or nullopt if verified / no witness.
     [[nodiscard]] std::optional<Counterexample> solve(const FrontierBranch& branch) const;
 
     /// The default query builder: asserts the blocked branch is unreachable so
@@ -56,6 +69,7 @@ public:
 private:
     const CbmcDriver& driver_;
     BranchQueryBuilder builder_;
+    InputToState input_to_state_{};
 };
 
 }  // namespace pounce::symbolic

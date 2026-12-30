@@ -9,6 +9,21 @@ namespace pounce::symbolic {
 Handoff::Handoff(const CbmcDriver& driver, BranchQueryBuilder builder)
     : driver_(driver), builder_(std::move(builder)) {}
 
+std::vector<Bytes> Handoff::propose_reseeds(const FrontierBranch& branch) const {
+    // 1. Input-to-state: cheap, no solver, clears most stuck comparisons.
+    if (!branch.comparisons.empty() && !branch.stuck_input.empty()) {
+        std::vector<Bytes> candidates =
+            input_to_state_.solve(branch.stuck_input, branch.comparisons);
+        if (!candidates.empty()) return candidates;
+    }
+    // 2. Fall back to the heavyweight CBMC query for branches with no direct
+    //    input-to-state relation (the genuine concolic case).
+    if (std::optional<Counterexample> ce = solve(branch)) {
+        return {std::move(ce->input)};
+    }
+    return {};
+}
+
 std::optional<Counterexample> Handoff::solve(const FrontierBranch& branch) const {
     const CheckResult result = driver_.check(builder_(branch));
     // A falsified "this branch is unreachable" assertion carries, as its
