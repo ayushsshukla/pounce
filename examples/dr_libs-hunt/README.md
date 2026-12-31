@@ -41,9 +41,13 @@ in `work/crashes_{wav,flac,mp3}/`; the script replays each to show the ASan site
   `cue` CVE lived there) and roughly triple the reachable dr_wav code vs
   RIFF-only. `run.sh` builds and runs the generator automatically.
 
+- **Broadcast WAV `bext`** — hand-crafted in `make_seeds.py` (dr_wav's bext
+  *writer* is fragile, so the seed is built by hand to reach the bext *decoder*).
+- **FLAC `APPLICATION` / `SEEKTABLE` / `CUESHEET`** — added to the FLAC seed, so
+  the fuzzer enters those block parsers from the first run.
+
 ### Still open (to push further)
-- **More metadata chunks** — `bext`, `fact`, and the FLAC `APPLICATION` /
-  `SEEKTABLE` / `CUESHEET` blocks.
+- **The WAV `fact` chunk** and FLAC `PADDING`.
 - **Real MP3 seeds** — MP3 frames are hard to synthesize; drop real `.mp3` files
   into `work/corpus/mp3/`.
 - Longer time, more cores, and `-dict=` with format keywords.

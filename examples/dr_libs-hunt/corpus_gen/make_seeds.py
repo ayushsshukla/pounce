@@ -18,7 +18,14 @@ def wav_seed(path):
     cue  = struct.pack('<I', 1) + struct.pack('<II4sIII', 1, 0, b'data', 0, 0, 0)
     smpl = struct.pack('<9I', 0, 0, 125000, 60, 0, 0, 0, 1, 0) + struct.pack('<6I', 0, 0, 0, 0, 0, 0)
     listinfo = b'INFO' + chunk(b'INAM', b'test\x00')
-    body = b'WAVE' + chunk(b'fmt ', fmt) + chunk(b'data', data) + chunk(b'cue ', cue) + chunk(b'smpl', smpl) + chunk(b'LIST', listinfo)
+    pad = lambda b, n: b[:n] + b'\x00' * (n - len(b))
+    # bext (Broadcast WAV): 602-byte fixed header + coding history
+    bext = (pad(b'pounce seed', 256) + pad(b'pounce', 32) + pad(b'ref0001', 32)
+            + b'2026:12:31' + b'07:00:00' + struct.pack('<Q', 0) + struct.pack('<H', 2)
+            + b'\x55' * 64 + struct.pack('<5H', 2300, 700, 100, 2400, 2350) + b'\x00' * 180
+            + b'A=PCM,F=8000,W=16,M=mono\r\n')
+    body = (b'WAVE' + chunk(b'fmt ', fmt) + chunk(b'data', data) + chunk(b'cue ', cue)
+            + chunk(b'smpl', smpl) + chunk(b'bext', bext) + chunk(b'LIST', listinfo))
     open(path, 'wb').write(b'RIFF' + struct.pack('<I', len(body)) + body)
 
 def flac_seed(path):
@@ -30,7 +37,19 @@ def flac_seed(path):
     pic = struct.pack('>I', 3) + struct.pack('>I', len(mime)) + mime + struct.pack('>I', 0) \
         + struct.pack('>IIII', 1, 1, 24, 0) + struct.pack('>I', 4) + b'\x89PNG'
     vc = struct.pack('<I', 4) + b'vend' + struct.pack('<I', 1) + struct.pack('<I', 5) + b'A=xyz'
-    open(path, 'wb').write(b'fLaC' + block(False, 0, si) + block(False, 6, pic) + block(True, 4, vc))
+    # APPLICATION: 4-byte id + payload
+    app = b'PNCE' + b'pounce-app-data'
+    # SEEKTABLE: 18-byte seekpoints (sample#, stream offset, frame samples)
+    seek = struct.pack('>QQH', 0, 0, 4096) + struct.pack('>QQH', 4096, 100, 4096)
+    # CUESHEET: catalog(128) + lead-in(8) + CD flag + reserved(258) + ntracks, then tracks
+    cue  = b'\x00' * 128 + struct.pack('>Q', 0) + b'\x80' + b'\x00' * 258 + struct.pack('>B', 2)
+    cue += struct.pack('>Q', 0) + struct.pack('>B', 1) + b'\x00' * 12 + b'\x00' * 14      # track 1 (audio)
+    cue += struct.pack('>B', 1) + struct.pack('>Q', 0) + struct.pack('>B', 1) + b'\x00' * 3  # 1 index point
+    cue += struct.pack('>Q', 8192) + struct.pack('>B', 170) + b'\x00' * 12 + b'\x00' * 14  # lead-out track
+    cue += struct.pack('>B', 0)                                                            # lead-out: 0 index points
+    blob = (b'fLaC' + block(False, 0, si) + block(False, 2, app) + block(False, 3, seek)
+            + block(False, 6, pic) + block(False, 5, cue) + block(True, 4, vc))
+    open(path, 'wb').write(blob)
 
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '.'

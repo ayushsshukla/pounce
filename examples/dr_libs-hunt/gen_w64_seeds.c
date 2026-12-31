@@ -21,6 +21,9 @@ static void gen(const char *path, drwav_container container) {
     loop.cuePointId = 1; loop.lastSampleOffset = 10; loop.playCount = 1;
     drwav_cue_point cp; memset(&cp, 0, sizeof cp);
     cp.id = 1; memcpy(cp.dataChunkId, "data", 4);
+    /* smpl/cue/inst/acid via dr_wav's writer. bext is NOT written here: dr_wav's
+     * bext *write* path is fragile, and the bext *decoder* (what we want to fuzz)
+     * is reached from the hand-crafted RIFF bext chunk in make_seeds.py instead. */
     drwav_metadata md[4]; memset(md, 0, sizeof md);
     md[0].type = drwav_metadata_type_smpl; md[0].data.smpl.sampleLoopCount = 1; md[0].data.smpl.pLoops = &loop; md[0].data.smpl.midiUnityNote = 60;
     md[1].type = drwav_metadata_type_cue;  md[1].data.cue.cuePointCount = 1;    md[1].data.cue.pCuePoints = &cp;
@@ -31,6 +34,7 @@ static void gen(const char *path, drwav_container container) {
     FILE *f = fopen(path, "wb"); if (!f) { perror("fopen"); return; }
     drwav wav;
     if (!drwav_init_write_with_metadata(&wav, &fmt, on_write, on_seek, f, NULL, md, 4)) { fprintf(stderr, "init fail %s\n", path); fclose(f); return; }
+    (void)loop; (void)cp;
     drwav_int16 s[64]; memset(s, 0, sizeof s);
     drwav_write_pcm_frames(&wav, 64, s);
     drwav_uninit(&wav); fclose(f);
@@ -40,8 +44,8 @@ static void gen(const char *path, drwav_container container) {
 int main(int argc, char **argv) {
     const char *dir = (argc > 1) ? argv[1] : ".";
     char p[1024];
-    snprintf(p, sizeof p, "%s/seed_riff.wav", dir); gen(p, drwav_container_riff);
-    snprintf(p, sizeof p, "%s/seed_w64.wav",  dir); gen(p, drwav_container_w64);
-    snprintf(p, sizeof p, "%s/seed_rf64.wav", dir); gen(p, drwav_container_rf64);
+    snprintf(p, sizeof p, "%s/seed_riff_meta.wav", dir); gen(p, drwav_container_riff);
+    snprintf(p, sizeof p, "%s/seed_w64_meta.wav",  dir); gen(p, drwav_container_w64);
+    snprintf(p, sizeof p, "%s/seed_rf64_meta.wav", dir); gen(p, drwav_container_rf64);
     return 0;
 }
