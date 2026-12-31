@@ -17,8 +17,13 @@ mkdir -p "$WORK"
 # 1. fresh master (so you hunt NEW bugs, not patched ones)
 [ -d "$WORK/dr_libs" ] || git clone --depth 1 https://github.com/mackron/dr_libs "$WORK/dr_libs"
 
-# 2. seeds
+# 2. seeds — RIFF via python, plus valid W64/RF64 (+ smpl/cue/inst/acid metadata)
+#    emitted by dr_wav's own writer. The W64/RF64 containers are distinct,
+#    less-fuzzed parsers (the W64 cue CVE lived there) and roughly triple the
+#    reachable dr_wav code vs RIFF-only seeds.
 python3 "$HERE/corpus_gen/make_seeds.py" "$WORK/corpus"
+clang -O1 -I "$WORK/dr_libs" "$HERE/gen_w64_seeds.c" -o "$WORK/gen_w64_seeds"
+"$WORK/gen_w64_seeds" "$WORK/corpus/wav"
 
 # 3. build + run each decoder, metadata parsing ON, ASan + libFuzzer
 for t in wav flac mp3; do

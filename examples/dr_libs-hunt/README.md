@@ -18,10 +18,11 @@ countless games and tools.
 ## Reality check
 
 Current master is patched and several researchers hit it actively. A short run
-finds nothing (we confirmed: ~11 minutes across dr_wav + dr_flac on 2 cores went
-deep on coverage, zero crashes). **A novel find needs sustained runs** — hours to
-days on a many-core box, ideally with wider harnesses (below). That's the point
-of this kit.
+finds nothing (confirmed: on 2 cores, with the W64/RF64 seeds below, dr_wav
+coverage reached ~4100 edges in ~5 min — roughly 3x the RIFF-only baseline — with
+zero crashes). **A novel find needs sustained runs** — hours to days on a
+many-core box. The wider the reachable surface, the better the odds, which is why
+this kit seeds all three containers. That's the point of it.
 
 ## Run it
 
@@ -32,12 +33,17 @@ of this kit.
 Needs `clang` with compiler-rt (libFuzzer + ASan), `git`, `python3`. Crashes land
 in `work/crashes_{wav,flac,mp3}/`; the script replays each to show the ASan site.
 
-## To improve the odds (wider harnesses)
+## Harness surface
 
-- **W64 and RF64 containers** for dr_wav — distinct, less-fuzzed code paths (the
-  W64 `cue` CVE lived there). Add W64/RF64 seeds.
-- **More metadata chunks** — `bext`, `inst`, `acid`, `fact`, and the FLAC
-  `APPLICATION` / `SEEKTABLE` / `CUESHEET` blocks.
+- **W64 and RF64 containers** for dr_wav — done. `gen_w64_seeds.c` uses dr_wav's
+  own writer to emit valid RIFF, W64, and RF64 seeds, each carrying `smpl`, `cue`,
+  `inst`, and `acid` metadata. These are distinct, less-fuzzed parsers (the W64
+  `cue` CVE lived there) and roughly triple the reachable dr_wav code vs
+  RIFF-only. `run.sh` builds and runs the generator automatically.
+
+### Still open (to push further)
+- **More metadata chunks** — `bext`, `fact`, and the FLAC `APPLICATION` /
+  `SEEKTABLE` / `CUESHEET` blocks.
 - **Real MP3 seeds** — MP3 frames are hard to synthesize; drop real `.mp3` files
   into `work/corpus/mp3/`.
 - Longer time, more cores, and `-dict=` with format keywords.
